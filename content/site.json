@@ -11,6 +11,7 @@
   "chapters": [
     {
       "photos": [
+        "/img/military-cover.jpg",
         "/img/military-00.jpg",
         "/img/military-02.jpg",
         "/img/military-03.jpg",
@@ -46,14 +47,15 @@
         "/img/military-34.jpg",
         "/img/military-35.jpg"
       ],
-      "cover_mobile": "/img/military-03.jpg",
-      "cover_position_mobile": "50% 45%",
+      "cover_mobile": "",
+      "cover_position_mobile": "47% 50%",
       "reel_title": "In the field",
-      "cover": "/img/military-19.jpg",
+      "cover": "/img/military-cover.jpg",
       "subtitle": "Documentary work from inside Israel’s special units.",
       "title": "Military.",
       "id": "military",
-      "reel_subtitle": "Training, operations and the people behind them."
+      "reel_subtitle": "Training, operations and the people behind them.",
+      "cover_position": "50% 45%"
     },
     {
       "photos": [
