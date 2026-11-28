@@ -2,6 +2,7 @@ backend:
   name: github
   repo: nevolevy14-del/nevolevy-site   # filled in after the GitHub account exists
   branch: main
+  site_domain: nevolevy-site.netlify.app
 
 site_url: https://nevolevy.com
 media_folder: img
