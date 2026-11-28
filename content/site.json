@@ -2,7 +2,7 @@
   "hero": {
     "title": "Nevo Levy.",
     "subtitle": "Photography. Directing. Cinematography.",
-    "image": "/img/icehq-36.jpg",
+    "image": "/img/military-01.jpg",
     "image_mobile": "",
     "position": "50% 64%",
     "position_mobile": "48% 60%"
@@ -10,12 +10,6 @@
   "statement": "I photograph and film people at their most real. Soldiers in the field, artists under stage light, surfers at first light, and the wild, quiet places in between.",
   "chapters": [
     {
-      "id": "military",
-      "title": "Military.",
-      "subtitle": "Documentary work from inside Israel’s special units.",
-      "cover": "/img/military-19.jpg",
-      "reel_title": "In the field",
-      "reel_subtitle": "Training, operations and the people behind them.",
       "photos": [
         "/img/military-00.jpg",
         "/img/military-02.jpg",
@@ -53,15 +47,15 @@
         "/img/military-35.jpg"
       ],
       "cover_mobile": "/img/military-03.jpg",
-      "cover_position_mobile": "50% 45%"
+      "cover_position_mobile": "50% 45%",
+      "reel_title": "In the field",
+      "cover": "/img/military-19.jpg",
+      "subtitle": "Documentary work from inside Israel’s special units.",
+      "title": "Military.",
+      "id": "military",
+      "reel_subtitle": "Training, operations and the people behind them."
     },
     {
-      "id": "surf",
-      "title": "Surf.",
-      "subtitle": "surfing, first light, salt and stone.",
-      "cover": "/img/surfhq-31.jpg",
-      "reel_title": "Surf life",
-      "reel_subtitle": "Athletes and the coast that shapes them.",
       "photos": [
         "/img/surfhq-31.jpg",
         "/img/surfhq-28.jpg",
@@ -94,17 +88,17 @@
         "/img/surfhq-25.jpg",
         "/img/surfhq-27.jpg"
       ],
-      "cover_position": "50% 50%",
       "cover_mobile": "",
-      "cover_position_mobile": "47% 50%"
+      "cover_position_mobile": "47% 50%",
+      "cover_position": "50% 50%",
+      "reel_title": "Surf life",
+      "cover": "/img/surfhq-31.jpg",
+      "subtitle": "surfing, first light, salt and stone.",
+      "title": "Surf.",
+      "id": "surf",
+      "reel_subtitle": "Athletes and the coast that shapes them."
     },
     {
-      "id": "music",
-      "title": "Music.",
-      "subtitle": "Artists in the moment, on stage and off.",
-      "cover": "/img/music-02.jpg",
-      "reel_title": "On stage",
-      "reel_subtitle": "Concerts, portraits and music-video stills.",
       "photos": [
         "/img/music-00.jpg",
         "/img/music-01.jpg",
@@ -123,15 +117,15 @@
         "/img/music-22.jpg"
       ],
       "cover_mobile": "",
-      "cover_position_mobile": "52% 40%"
+      "cover_position_mobile": "52% 40%",
+      "reel_title": "On stage",
+      "cover": "/img/music-02.jpg",
+      "subtitle": "Artists in the moment, on stage and off.",
+      "title": "Music.",
+      "id": "music",
+      "reel_subtitle": "Concerts, portraits and music-video stills."
     },
     {
-      "id": "wild",
-      "title": "Wild.",
-      "subtitle": "Iceland in ice, fire and northern light.",
-      "cover": "/img/icehq-02.jpg",
-      "reel_title": "Wild adventures",
-      "reel_subtitle": "Glaciers, horses, waterfalls and auroras.",
       "photos": [
         "/img/icehq-01.jpg",
         "/img/icehq-02.jpg",
@@ -171,7 +165,13 @@
       ],
       "cover_mobile": "",
       "cover_position_mobile": "56% 45%",
-      "cover_position": "50% 40%"
+      "cover_position": "50% 40%",
+      "reel_title": "Wild adventures",
+      "cover": "/img/icehq-02.jpg",
+      "subtitle": "Iceland in ice, fire and northern light.",
+      "title": "Wild.",
+      "id": "wild",
+      "reel_subtitle": "Glaciers, horses, waterfalls and auroras."
     }
   ],
   "films_title": "Films.",
