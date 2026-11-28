@@ -2,8 +2,8 @@
 (function(){
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 /* Netlify Image CDN resizes every photo to the size the screen needs (any photo, including ones added in /admin) */
-const cdn=(p,w)=>(local||!p||!p.startsWith('/'))?p:`/.netlify/images?url=${encodeURIComponent(p)}&w=${w}&q=82`;
-const WIDTHS=[480,800,1200,1600,2200,3000];
+const cdn=(p,w)=>(local||!p||!p.startsWith('/'))?p:`/.netlify/images?url=${encodeURIComponent(p)}&w=${w}&q=90`;
+const WIDTHS=[480,800,1200,1600,2000,2600,3200];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const srcset=p=>WIDTHS.map(w=>`${cdn(p,w)} ${w}w`).join(', ');
 /* <img> markup with responsive sizes; falls back to the original file if the CDN ever fails */
@@ -12,17 +12,20 @@ const img=(p,{sizes='100vw',alt='',pos='',eager=false}={})=>
 /* picture with an optional phone-only image and separate focal points for desktop / phone */
 const pic=(p,mob,{sizes='100vw',alt='',pos='50% 50%',posm='',eager=false}={})=>
  `<picture style="--pos:${esc(pos||'50% 50%')};--posm:${esc(mob?'50% 50%':(posm||pos||'50% 50%'))}">${mob?`<source media="(max-width:700px)" srcset="${esc(srcset(mob))}" sizes="100vw">`:''}${img(p,{sizes,alt,eager})}</picture>`;
-const settle=root=>root.querySelectorAll('img').forEach(i=>{
+/* tell the browser the real on-screen width of every photo in a grid, so it downloads a file at least that sharp (x screen density) */
+const fitSizes=root=>(root||document).querySelectorAll('.jrows .ph img, .film .ph img').forEach(i=>{const w=Math.ceil(i.closest('.ph').getBoundingClientRect().width);if(w>0)i.sizes=w+'px'});
+let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>fitSizes(document),200)});
+const settle=root=>{fitSizes(root);root.querySelectorAll('img').forEach(i=>{
  const ok=()=>i.classList.add('ok');
  i.addEventListener('error',()=>{if(i.dataset.orig&&!i.dataset.fb){i.dataset.fb=1;i.removeAttribute('srcset');i.src=i.dataset.orig}},{once:false});
- if(i.complete&&i.naturalWidth)ok();else i.addEventListener('load',ok)});
+ if(i.complete&&i.naturalWidth)ok();else i.addEventListener('load',ok)})};
 let dims={};
 const loadDims=async()=>{try{dims=await (await fetch('/content/dims.json',{cache:'no-store'})).json()}catch(e){dims={}}};
 const ar=p=>{const d=dims[p];return d?d[0]/d[1]:1.5};
 /* photos laid out as justified rows; fixes the ratio of any photo we didn't know yet once it loads */
 const jrow=(list,{sizes='(max-width:700px) 50vw, 33vw'}={})=>list.map((p,i)=>
  `<button class="ph rv" data-i="${i}" style="--ar:${ar(p).toFixed(4)}" aria-label="Open photo ${i+1}">${img(p,{sizes})}</button>`).join('');
-const fixAr=root=>root.querySelectorAll('.ph img').forEach(i=>{const set=()=>{if(i.naturalWidth)i.closest('.ph').style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4))};
+const fixAr=root=>root.querySelectorAll('.ph img').forEach(i=>{const set=()=>{if(i.naturalWidth){i.closest('.ph').style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4));fitSizes(document)}};
  const p=i.dataset.orig;if(!dims[p]){i.complete?set():i.addEventListener('load',set)}});
 const reveal=()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
  document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))};
@@ -36,8 +39,8 @@ lb.innerHTML=`<button class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill
 document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(lb));
 const body=lb.querySelector('.body'),n=lb.querySelector('.n');let list=[],cur=0,mode='photo';
 body.style.cssText='display:contents';
-const show=()=>{body.innerHTML=`<img src="${esc(cdn(list[cur],2200))}" alt="">`;n.textContent=`${cur+1} / ${list.length}`;
- const nx=list[(cur+1)%list.length];if(nx){const pre=new Image();pre.src=cdn(nx,2200)}};
+const show=()=>{body.innerHTML=`<img src="${esc(cdn(list[cur],3200))}" alt="">`;n.textContent=`${cur+1} / ${list.length}`;
+ const nx=list[(cur+1)%list.length];if(nx){const pre=new Image();pre.src=cdn(nx,3200)}};
 const openPhotos=(l,i)=>{mode='photo';list=l;cur=i;lb.querySelector('.pv').hidden=lb.querySelector('.nx').hidden=l.length<2;show();lb.classList.add('open');document.body.style.overflow='hidden'};
 const openFilm=(id,title)=>{mode='film';lb.querySelector('.pv').hidden=lb.querySelector('.nx').hidden=true;n.textContent='';
  body.innerHTML=`<iframe src="https://player.vimeo.com/video/${encodeURIComponent(id)}?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(title)}"></iframe>`;
@@ -52,5 +55,5 @@ lb.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches
 /* header gets a hairline once you scroll */
 addEventListener('scroll',()=>{const t=document.querySelector('.top');if(t)t.classList.toggle('lined',scrollY>8)},{passive:true});
 
-window.NL={cdn,esc,img,pic,settle,loadDims,ar,jrow,fixAr,reveal,openPhotos,openFilm};
+window.NL={cdn,esc,img,pic,settle,fitSizes,loadDims,ar,jrow,fixAr,reveal,openPhotos,openFilm};
 })();
