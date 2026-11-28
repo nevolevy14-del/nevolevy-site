@@ -3,7 +3,7 @@
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 /* Netlify Image CDN resizes every photo to the size the screen needs (any photo, including ones added in /admin) */
 const cdn=(p,w)=>(local||!p||!p.startsWith('/'))?p:`/.netlify/images?url=${encodeURIComponent(p)}&w=${w}&q=90`;
-const WIDTHS=[480,800,1200,1600,2000,2600,3200];
+const WIDTHS=[480,800,1200,1600,2000,2600,3200,3840];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const srcset=p=>WIDTHS.map(w=>`${cdn(p,w)} ${w}w`).join(', ');
 /* <img> markup with responsive sizes; falls back to the original file if the CDN ever fails */
