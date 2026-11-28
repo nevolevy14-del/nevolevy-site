@@ -1,11 +1,14 @@
 /* Shared helpers for index.html and gallery.html */
 (function(){
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-/* Netlify Image CDN resizes every photo to the size the screen needs (any photo, including ones added in /admin) */
-const cdn=(p,w)=>(local||!p||!p.startsWith('/'))?p:`/.netlify/images?url=${encodeURIComponent(p)}&w=${w}&q=90`;
+/* every photo is pre-resized at build time into /img/_w/<name>-<width>.jpg (see build.mjs);
+   the browser picks the smallest copy that is still sharp on its screen */
+let dims={};
+const cdn=(p,w)=>{if(!p||!p.startsWith('/img/')||p.startsWith('/img/_w/'))return p;const d=dims[p];if(!d||w>=d[0])return p;
+ return `/img/_w/${p.slice(5).replace(/\.[^.]+$/,'')}-${w}.jpg`};
 const WIDTHS=[480,800,1200,1600,2000,2600,3200,3840];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const srcset=p=>WIDTHS.map(w=>`${cdn(p,w)} ${w}w`).join(', ');
+const srcset=p=>{const d=dims[p];if(!d||!p.startsWith('/img/'))return '';return [...WIDTHS.filter(w=>w<d[0]).map(w=>`${cdn(p,w)} ${w}w`),`${p} ${d[0]}w`].join(', ')};
 /* <img> markup with responsive sizes; falls back to the original file if the CDN ever fails */
 const img=(p,{sizes='100vw',alt='',pos='',eager=false}={})=>
  `<img src="${esc(cdn(p,1600))}" srcset="${esc(srcset(p))}" sizes="${esc(sizes)}" alt="${esc(alt)}"${pos?` style="object-position:${esc(pos)}"`:''} ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async" data-orig="${esc(p)}">`;
@@ -19,7 +22,6 @@ const settle=root=>{fitSizes(root);root.querySelectorAll('img').forEach(i=>{
  const ok=()=>i.classList.add('ok');
  i.addEventListener('error',()=>{if(i.dataset.orig&&!i.dataset.fb){i.dataset.fb=1;i.removeAttribute('srcset');i.src=i.dataset.orig}},{once:false});
  if(i.complete&&i.naturalWidth)ok();else i.addEventListener('load',ok)})};
-let dims={};
 const loadDims=async()=>{try{dims=await (await fetch('/content/dims.json',{cache:'no-store'})).json()}catch(e){dims={}}};
 const ar=p=>{const d=dims[p];return d?d[0]/d[1]:1.5};
 /* photos laid out as justified rows; fixes the ratio of any photo we didn't know yet once it loads */
