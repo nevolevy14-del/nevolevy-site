@@ -159,7 +159,7 @@ $('chapters').innerHTML='<span id="work"></span>'+CH.map((c,i)=>`<section class=
    <div class="sub"><p>${esc(c.subtitle)}</p><span class="label" style="color:#d9d4ca">${c.photos.length} photographs</span></div></div>
  </div>
  <div class="wrap spread">
-  <div class="jrows" data-ch="${esc(c.id)}">${jrow(pickOf(c),{sizes:'(max-width:1200px) 50vw, 40vw'})}</div>
+  <div class="jrows" data-pattern="2,3" data-ch="${esc(c.id)}">${jrow(pickOf(c),{sizes:'(max-width:1200px) 50vw, 40vw'})}</div>
   <div class="strip" data-ch="${esc(c.id)}">${stripOf(c).map((p,k)=>`<button class="ph" data-i="${k}" style="--ar:${ar(p).toFixed(4)}" aria-label="Photo ${k+1}">${img(p,{sizes:'100vw'})}</button>`).join('')}</div>
   <div class="foot"><span class="count"><b>1</b> / ${stripOf(c).length}</span><a class="more" href="/gallery.html?c=${encodeURIComponent(c.id)}">View all ${c.photos.length}</a></div>
  </div>

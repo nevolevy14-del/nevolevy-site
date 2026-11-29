@@ -54,6 +54,10 @@ picture img{object-position:var(--pos)}
 .jrows{display:flex;flex-wrap:wrap;gap:var(--g,12px)}
 .jrows::after{content:"";flex-grow:999}
 .jrows .ph{flex-basis:calc(var(--ar) * var(--rh,320px));flex-grow:var(--ar);aspect-ratio:var(--ar);cursor:zoom-in}
+.jrows.jl{flex-direction:column;flex-wrap:nowrap}
+.jrows.jl::after{display:none}
+.jrows .jr{display:flex;gap:var(--g,12px);width:100%}
+.jrows .jr .ph{flex:var(--ar) 1 0;min-width:0}
 @media(hover:hover){.jrows .ph img{transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter .6s}.jrows .ph:hover img{transform:scale(1.03)}}
 
 /* buttons / links */

@@ -17,8 +17,29 @@ const pic=(p,mob,{sizes='100vw',alt='',pos='50% 50%',posm='',eager=false}={})=>
  `<picture style="--pos:${esc(pos||'50% 50%')};--posm:${esc(mob?'50% 50%':(posm||pos||'50% 50%'))}">${mob?`<source media="(max-width:700px)" srcset="${esc(srcset(mob))}" sizes="100vw">`:''}${img(p,{sizes,alt,eager})}</picture>`;
 /* tell the browser the real on-screen width of every photo in a grid, so it downloads a file at least that sharp (x screen density) */
 const fitSizes=root=>(root||document).querySelectorAll('.jrows .ph img, .film .ph img').forEach(i=>{const w=Math.ceil(i.closest('.ph').getBoundingClientRect().width);if(w>0)i.sizes=w+'px'});
-let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>fitSizes(document),200)});
-const settle=root=>{fitSizes(root);root.querySelectorAll('img').forEach(i=>{
+/* justified rows: every row is exactly as wide as the column and all photos in a row share one height.
+   data-pattern="2,3" on a .jrows fixes how many photos go in each row; otherwise rows are filled to the target height (--rh). */
+const layout=root=>(root||document).querySelectorAll('.jrows').forEach(c=>{
+ const items=[...c.querySelectorAll('.ph')];if(!items.length)return;
+ const W=c.clientWidth;if(!W)return;
+ const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--rh,320px);width:var(--g,12px)';c.appendChild(probe);
+ const rh=probe.offsetHeight||320,g=probe.offsetWidth||12;probe.remove();
+ const arOf=el=>parseFloat(el.style.getPropertyValue('--ar'))||1.5;
+ const rows=[];
+ const pat=(c.dataset.pattern||'').split(',').map(Number).filter(Boolean);
+ if(pat.length){let i=0,k=0;while(i<items.length){const n=pat[k%pat.length];rows.push(items.slice(i,i+n));i+=n;k++}}
+ else{let row=[],sum=0;for(const el of items){row.push(el);sum+=arOf(el);if(sum*rh+g*(row.length-1)>=W){rows.push(row);row=[];sum=0}}
+  if(row.length){const last=rows[rows.length-1];
+   if(last){const all=last.concat(row),h=(W-g*(all.length-1))/all.reduce((a,e)=>a+arOf(e),0);if(h>=rh*.6){rows[rows.length-1]=all;row=[]}}
+   if(row.length){row.partial=true;rows.push(row)}}}
+ c.querySelectorAll(':scope > .jr').forEach(r=>{while(r.firstChild)c.appendChild(r.firstChild);r.remove()});
+ c.classList.add('jl');
+ for(const r of rows){const d=document.createElement('div');d.className='jr';
+  if(r.partial){const sum=r.reduce((a,e)=>a+arOf(e),0);d.style.maxWidth=Math.round(sum*rh+g*(r.length-1))+'px'}
+  r.forEach(el=>d.appendChild(el));c.appendChild(d)}
+});
+let rsT,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(innerWidth!==lastW){lastW=innerWidth;layout(document)}fitSizes(document)},200)});
+const settle=root=>{layout(root);fitSizes(root);root.querySelectorAll('img').forEach(i=>{
  const ok=()=>i.classList.add('ok');
  i.addEventListener('error',()=>{if(i.dataset.orig&&!i.dataset.fb){i.dataset.fb=1;i.removeAttribute('srcset');i.src=i.dataset.orig}},{once:false});
  if(i.complete&&i.naturalWidth)ok();else i.addEventListener('load',ok)})};
@@ -27,7 +48,7 @@ const ar=p=>{const d=dims[p];return d?d[0]/d[1]:1.5};
 /* photos laid out as justified rows; fixes the ratio of any photo we didn't know yet once it loads */
 const jrow=(list,{sizes='(max-width:700px) 50vw, 33vw'}={})=>list.map((p,i)=>
  `<button class="ph rv" data-i="${i}" style="--ar:${ar(p).toFixed(4)}" aria-label="Open photo ${i+1}">${img(p,{sizes})}</button>`).join('');
-const fixAr=root=>root.querySelectorAll('.ph img').forEach(i=>{const set=()=>{if(i.naturalWidth){i.closest('.ph').style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4));fitSizes(document)}};
+const fixAr=root=>root.querySelectorAll('.ph img').forEach(i=>{const set=()=>{if(i.naturalWidth){i.closest('.ph').style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4));layout(i.closest('.jrows')?.parentNode);fitSizes(document)}};
  const p=i.dataset.orig;if(!dims[p]){i.complete?set():i.addEventListener('load',set)}});
 const reveal=()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
  document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))};
@@ -57,5 +78,5 @@ lb.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches
 /* header gets a hairline once you scroll */
 addEventListener('scroll',()=>{const t=document.querySelector('.top');if(t)t.classList.toggle('lined',scrollY>8)},{passive:true});
 
-window.NL={cdn,esc,img,pic,settle,fitSizes,loadDims,ar,jrow,fixAr,reveal,openPhotos,openFilm};
+window.NL={cdn,esc,img,pic,settle,layout,fitSizes,loadDims,ar,jrow,fixAr,reveal,openPhotos,openFilm};
 })();
