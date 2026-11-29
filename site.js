@@ -19,7 +19,7 @@ const pic=(p,mob,{sizes='100vw',alt='',pos='50% 50%',posm='',eager=false}={})=>
 const fitSizes=root=>(root||document).querySelectorAll('.jrows .ph img, .film .ph img').forEach(i=>{const w=Math.ceil(i.closest('.ph').getBoundingClientRect().width);if(w>0)i.sizes=w+'px'});
 /* justified rows: every row is exactly as wide as the column and all photos in a row share one height.
    data-pattern="2,3" on a .jrows fixes how many photos go in each row; otherwise rows are filled to the target height (--rh). */
-const layout=root=>(root||document).querySelectorAll('.jrows').forEach(c=>{
+const layout=root=>{root=root||document;[...(root.matches&&root.matches('.jrows')?[root]:[]),...root.querySelectorAll('.jrows')].forEach(c=>{
  const items=[...c.querySelectorAll('.ph')];if(!items.length)return;
  const W=c.clientWidth;if(!W)return;
  const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--rh,320px);width:var(--g,12px)';c.appendChild(probe);
@@ -37,7 +37,7 @@ const layout=root=>(root||document).querySelectorAll('.jrows').forEach(c=>{
  for(const r of rows){const d=document.createElement('div');d.className='jr';
   if(r.partial){const sum=r.reduce((a,e)=>a+arOf(e),0);d.style.maxWidth=Math.round(sum*rh+g*(r.length-1))+'px'}
   r.forEach(el=>d.appendChild(el));c.appendChild(d)}
-});
+})};
 let rsT,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(innerWidth!==lastW){lastW=innerWidth;layout(document)}fitSizes(document)},200)});
 const settle=root=>{layout(root);fitSizes(root);root.querySelectorAll('img').forEach(i=>{
  const ok=()=>i.classList.add('ok');
