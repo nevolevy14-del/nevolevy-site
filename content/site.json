@@ -59,8 +59,8 @@
     },
     {
       "photos": [
-        "/img/DSC01389-Edit.jpg",
         "/img/surf-competitor-portrait.jpg",
+        "/img/DSC01389-Edit.jpg",
         "/img/surfhq-26.jpg",
         "/img/surfhq-38.jpg",
         "/img/surfhq-29.jpg",
@@ -88,10 +88,10 @@
         "/img/surfhq-04.jpg"
       ],
       "cover_mobile": "",
-      "cover_position_mobile": "47% 50%",
-      "cover_position": "50% 50%",
+      "cover_position_mobile": "72% 50%",
+      "cover_position": "50% 35%",
       "reel_title": "Surf life",
-      "cover": "/img/DSC01389-Edit.jpg",
+      "cover": "/img/surf-competitor-portrait.jpg",
       "subtitle": "surfing, first light, salt and stone.",
       "title": "Surf.",
       "id": "surf",
